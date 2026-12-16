@@ -109,6 +109,7 @@ export type Copy = {
     noteHint: string
     rules: string
     submit: string
+    sending: string
     errors: {
       name: string
       email: string
@@ -117,6 +118,7 @@ export type Copy = {
       past: string
       arrival: string
       rules: string
+      send: string
     }
     successTitle: string
     successBody: string
@@ -391,7 +393,7 @@ export const copy: Record<Lang, Copy> = {
     form: {
       eyebrow: "Solicitud",
       title: "Pide estas noches.",
-      lead: "Esto es una solicitud, no una reserva confirmada. Queda guardada en este navegador. Todavía no sale ningún mensaje para Junior. Copia el texto, o ábrelo en tu correo, y envíaselo tú.",
+      lead: "Esto es una solicitud, no una reserva confirmada. Al enviarla, Junior recibe un correo. Él responde si esas noches están libres.",
       asideTitle: "Antes de enviar",
       aside: [
         "La casa es para dos personas.",
@@ -415,7 +417,8 @@ export const copy: Record<Lang, Copy> = {
       note: "Mensaje para Junior",
       noteHint: "El ferry, la comida, una caminata, una bici. Lo que tenga que saber.",
       rules: "Leí las reglas: dos huéspedes, no fumar, no fiestas, pago en efectivo.",
-      submit: "Guardar esta solicitud",
+      submit: "Enviar la solicitud",
+      sending: "Enviando…",
       errors: {
         name: "Escribe tu nombre.",
         email: "Esto no parece un correo.",
@@ -424,10 +427,11 @@ export const copy: Record<Lang, Copy> = {
         past: "La llegada no puede estar en el pasado.",
         arrival: "Elige una hora aproximada.",
         rules: "Marca las reglas de la casa.",
+        send: "No se pudo enviar ahora. Inténtalo de nuevo, o escribe a Junior por WhatsApp.",
       },
-      successTitle: "La solicitud quedó en este navegador.",
+      successTitle: "La solicitud llegó a Junior.",
       successBody:
-        "No se envió nada. Copia el texto o abre tu correo y mándaselo a Junior. Hasta que él responda, las noches no están reservadas.",
+        "También quedó en este navegador. Hasta que él responda, las noches no están reservadas.",
       copy: "Copiar la solicitud",
       copied: "Copiado",
       mail: "Abrir en el correo",
@@ -713,7 +717,7 @@ export const copy: Record<Lang, Copy> = {
     form: {
       eyebrow: "Request",
       title: "Ask for these nights.",
-      lead: "This is a request, not a confirmed booking. It stays in this browser. Nothing is sent to Junior yet. Copy the text, or open it in your mail, and send it on yourself.",
+      lead: "This is a request, not a confirmed booking. When you send it, Junior gets an email. He replies if those nights are free.",
       asideTitle: "Before you send",
       aside: [
         "The house is for two people.",
@@ -737,7 +741,8 @@ export const copy: Record<Lang, Copy> = {
       note: "Note for Junior",
       noteHint: "The ferry, food, a hike, a bike. Whatever he should know.",
       rules: "I have read the house rules: two guests, no smoking, no parties, cash payment.",
-      submit: "Save this request",
+      submit: "Send the request",
+      sending: "Sending…",
       errors: {
         name: "Add your name.",
         email: "That does not look like an email address.",
@@ -746,10 +751,11 @@ export const copy: Record<Lang, Copy> = {
         past: "Arrival cannot be in the past.",
         arrival: "Choose roughly when you will arrive.",
         rules: "Tick the house rules.",
+        send: "It could not be sent just now. Try again, or write to Junior on WhatsApp.",
       },
-      successTitle: "The request is stored in this browser.",
+      successTitle: "The request reached Junior.",
       successBody:
-        "Nothing has been sent. Copy the text or open your mail app, and send it to Junior. Until he replies, the nights are not held.",
+        "It is also kept in this browser. Until he replies, the nights are not held.",
       copy: "Copy the request",
       copied: "Copied",
       mail: "Open in your mail",

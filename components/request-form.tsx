@@ -61,6 +61,8 @@ export function RequestForm() {
   const [loaded, setLoaded] = useState(false)
   const [latest, setLatest] = useState<StayRequest | null>(null)
   const [copied, setCopied] = useState(false)
+  const [sending, setSending] = useState(false)
+  const [sendError, setSendError] = useState<string | null>(null)
 
   useEffect(() => {
     setToday(todayInManagua())
@@ -92,7 +94,7 @@ export function RequestForm() {
     return lines.filter((line) => line.trim().length > 0).join("\n")
   }
 
-  function onSubmit(event: React.FormEvent) {
+  async function onSubmit(event: React.FormEvent) {
     event.preventDefault()
     const nextErrors: FieldErrors = {}
     if (name.trim().length < 2) nextErrors.name = t.form.errors.name
@@ -108,6 +110,7 @@ export function RequestForm() {
     if (!arrival) nextErrors.arrival = t.form.errors.arrival
     if (!rules) nextErrors.rules = t.form.errors.rules
     setErrors(nextErrors)
+    setSendError(null)
     if (Object.keys(nextErrors).length > 0) return
 
     const request: StayRequest = {
@@ -123,9 +126,26 @@ export function RequestForm() {
       pets,
       note: note.trim(),
     }
-    persist([request, ...requests])
-    setLatest(request)
-    setCopied(false)
+
+    setSending(true)
+    try {
+      const response = await fetch("/api/solicitud", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(request),
+      })
+      if (!response.ok) {
+        setSendError(t.form.errors.send)
+        return
+      }
+      persist([request, ...requests])
+      setLatest(request)
+      setCopied(false)
+    } catch {
+      setSendError(t.form.errors.send)
+    } finally {
+      setSending(false)
+    }
   }
 
   async function copyLatest() {
@@ -333,8 +353,17 @@ export function RequestForm() {
                 <p className="mt-1 text-sm text-destructive">{errors.rules}</p>
               ) : null}
             </div>
-            <Button type="submit" className="h-12 px-6 text-base">
-              {t.form.submit}
+            {sendError ? (
+              <p className="text-sm text-destructive" role="alert">
+                {sendError}
+              </p>
+            ) : null}
+            <Button
+              type="submit"
+              className="h-12 px-6 text-base"
+              disabled={sending}
+            >
+              {sending ? t.form.sending : t.form.submit}
             </Button>
           </form>
         )}
