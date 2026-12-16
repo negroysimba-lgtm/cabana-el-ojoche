@@ -28,12 +28,12 @@ Las páginas son `/`, `/cabana-balgue`, `/balgue`, `/tours-ometepe` y `/reservar
 ### Correo con Resend
 
 1. En [resend.com/api-keys](https://resend.com/api-keys) crea una API key en la cuenta de Junior.
-2. Sin dominio propio: el remitente puede ser `onboarding@resend.dev`, y solo puedes enviar al correo con el que Junior abrió Resend (por ejemplo `negroysimba@gmail.com`).
-3. Con dominio propio: en Resend → Domains agrega el dominio, copia los DNS, espera a que diga Verified, y cambia `EMAIL_FROM` a algo como `Cabaña El Ojoche <reservas@tu-dominio.com>`.
+2. En Resend → Domains agrega `cabana-el-ojoche.com`. Copia los registros DNS (TXT/CNAME) que Resend muestra.
+3. Pégalos en el DNS del dominio (en Vercel Domains → DNS, o donde apunten los nameservers). Espera a que Resend diga Verified.
 4. En Vercel → Project → Settings → Environment Variables agrega:
    - `RESEND_API_KEY`
    - `EMAIL_TO` = `negroysimba@gmail.com`
-   - `EMAIL_FROM` = `Cabaña El Ojoche <onboarding@resend.dev>` (o el correo del dominio verificado)
+   - `EMAIL_FROM` = `Cabaña El Ojoche <reservas@cabana-el-ojoche.com>`
 5. Vuelve a desplegar el proyecto.
 
 ## English
@@ -56,10 +56,10 @@ Then open [http://127.0.0.1:4327](http://127.0.0.1:4327). You need Node 20 or ne
 ### Email with Resend
 
 1. Create an API key at [resend.com/api-keys](https://resend.com/api-keys) in Junior’s account.
-2. Without a custom domain: use `onboarding@resend.dev` as the sender. You can only send to the email Junior used to sign up for Resend (for example `negroysimba@gmail.com`).
-3. With a custom domain: add it in Resend → Domains, set the DNS records, wait until it is Verified, then set `EMAIL_FROM` to something like `Cabaña El Ojoche <bookings@your-domain.com>`.
+2. In Resend → Domains add `cabana-el-ojoche.com`. Copy the DNS records Resend shows (TXT/CNAME).
+3. Add those records in the domain DNS (Vercel Domains → DNS, or wherever the nameservers point). Wait until Resend says Verified.
 4. In Vercel → Project → Settings → Environment Variables add:
    - `RESEND_API_KEY`
    - `EMAIL_TO` = `negroysimba@gmail.com`
-   - `EMAIL_FROM` = `Cabaña El Ojoche <onboarding@resend.dev>` (or the verified-domain address)
+   - `EMAIL_FROM` = `Cabaña El Ojoche <reservas@cabana-el-ojoche.com>`
 5. Redeploy the project.

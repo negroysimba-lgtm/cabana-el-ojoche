@@ -2,7 +2,8 @@ import type { StayRequest } from "@/lib/requests"
 import { formatStayDate, nightLabel, nightsBetween } from "@/lib/requests"
 
 export const DEFAULT_EMAIL_TO = "negroysimba@gmail.com"
-export const DEFAULT_EMAIL_FROM = "Cabaña El Ojoche <onboarding@resend.dev>"
+export const DEFAULT_EMAIL_FROM =
+  "Cabaña El Ojoche <reservas@cabana-el-ojoche.com>"
 
 export function buildRequestPlainText(request: StayRequest) {
   const nights = nightsBetween(request.checkIn, request.checkOut)
