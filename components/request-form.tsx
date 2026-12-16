@@ -6,14 +6,18 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { useI18n } from "@/components/language"
+import { activityLabel } from "@/lib/email"
 import {
+  ACTIVITY_IDS,
   formatStayDate,
   loadRequests,
   nightLabel,
   nightsBetween,
   saveRequests,
   todayInManagua,
-  type StayRequest,
+  type ActivityId,
+  type ContactRequest,
+  type RequestKind,
 } from "@/lib/requests"
 
 const arrivalTimes = [
@@ -38,6 +42,9 @@ type FieldErrors = {
   dates?: string
   arrival?: string
   rules?: string
+  activity?: string
+  date?: string
+  question?: string
 }
 
 const fieldClass = "h-11 bg-card px-3 text-base md:text-sm"
@@ -46,6 +53,7 @@ export function RequestForm() {
   const { t, lang } = useI18n()
   const formId = useId()
   const [today, setToday] = useState("")
+  const [kind, setKind] = useState<RequestKind>("stay")
   const [name, setName] = useState("")
   const [email, setEmail] = useState("")
   const [phone, setPhone] = useState("")
@@ -56,10 +64,13 @@ export function RequestForm() {
   const [pets, setPets] = useState(false)
   const [note, setNote] = useState("")
   const [rules, setRules] = useState(false)
+  const [activity, setActivity] = useState<ActivityId | "">("")
+  const [date, setDate] = useState("")
+  const [question, setQuestion] = useState("")
   const [errors, setErrors] = useState<FieldErrors>({})
-  const [requests, setRequests] = useState<StayRequest[]>([])
+  const [requests, setRequests] = useState<ContactRequest[]>([])
   const [loaded, setLoaded] = useState(false)
-  const [latest, setLatest] = useState<StayRequest | null>(null)
+  const [latest, setLatest] = useState<ContactRequest | null>(null)
   const [copied, setCopied] = useState(false)
   const [sending, setSending] = useState(false)
   const [sendError, setSendError] = useState<string | null>(null)
@@ -73,14 +84,28 @@ export function RequestForm() {
   const nights =
     checkIn && checkOut ? nightsBetween(checkIn, checkOut) : 0
 
-  function persist(next: StayRequest[]) {
+  function persist(next: ContactRequest[]) {
     setRequests(next)
     saveRequests(next)
   }
 
-  function buildText(request: StayRequest) {
+  function buildText(request: ContactRequest) {
+    if (request.kind === "activity") {
+      return [
+        "Cabaña El Ojoche — Balgüe, Ometepe",
+        request.name,
+        request.email,
+        request.phone,
+        `${t.form.activity}: ${t.form.activities[request.activity]}`,
+        `${t.form.date}: ${formatStayDate(request.date, lang)}`,
+        request.question,
+      ]
+        .filter((line) => line.trim().length > 0)
+        .join("\n")
+    }
+
     const stayNights = nightsBetween(request.checkIn, request.checkOut)
-    const lines = [
+    return [
       "Cabaña El Ojoche — Balgüe, Ometepe",
       request.name,
       request.email,
@@ -91,41 +116,73 @@ export function RequestForm() {
       request.pets ? t.form.petsYes : t.form.petsNo,
       request.note,
     ]
-    return lines.filter((line) => line.trim().length > 0).join("\n")
+      .filter((line) => line.trim().length > 0)
+      .join("\n")
+  }
+
+  function summaryLine(request: ContactRequest) {
+    if (request.kind === "activity") {
+      return formatStayDate(request.date, lang)
+    }
+    return `${formatStayDate(request.checkIn, lang)} – ${formatStayDate(request.checkOut, lang)} · ${nightLabel(nightsBetween(request.checkIn, request.checkOut), lang)} · ${request.guests}`
   }
 
   async function onSubmit(event: React.FormEvent) {
     event.preventDefault()
     const nextErrors: FieldErrors = {}
+    const todayValue = today || todayInManagua()
+
     if (name.trim().length < 2) nextErrors.name = t.form.errors.name
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
       nextErrors.email = t.form.errors.email
     }
-    const todayValue = today || todayInManagua()
-    if (!checkIn || !checkOut) nextErrors.dates = t.form.errors.missing
-    else if (checkIn < todayValue) nextErrors.dates = t.form.errors.past
-    else if (nightsBetween(checkIn, checkOut) < 1) {
-      nextErrors.dates = t.form.errors.dates
+
+    if (kind === "stay") {
+      if (!checkIn || !checkOut) nextErrors.dates = t.form.errors.missing
+      else if (checkIn < todayValue) nextErrors.dates = t.form.errors.past
+      else if (nightsBetween(checkIn, checkOut) < 1) {
+        nextErrors.dates = t.form.errors.dates
+      }
+      if (!arrival) nextErrors.arrival = t.form.errors.arrival
+      if (!rules) nextErrors.rules = t.form.errors.rules
+    } else {
+      if (!activity) nextErrors.activity = t.form.errors.activity
+      if (!date) nextErrors.date = t.form.errors.date
+      else if (date < todayValue) nextErrors.date = t.form.errors.past
+      if (question.trim().length < 5) nextErrors.question = t.form.errors.question
     }
-    if (!arrival) nextErrors.arrival = t.form.errors.arrival
-    if (!rules) nextErrors.rules = t.form.errors.rules
+
     setErrors(nextErrors)
     setSendError(null)
     if (Object.keys(nextErrors).length > 0) return
 
-    const request: StayRequest = {
-      id: crypto.randomUUID(),
-      createdAt: new Date().toISOString(),
-      name: name.trim(),
-      email: email.trim(),
-      phone: phone.trim(),
-      checkIn,
-      checkOut,
-      guests,
-      arrival,
-      pets,
-      note: note.trim(),
-    }
+    const request: ContactRequest =
+      kind === "stay"
+        ? {
+            kind: "stay",
+            id: crypto.randomUUID(),
+            createdAt: new Date().toISOString(),
+            name: name.trim(),
+            email: email.trim(),
+            phone: phone.trim(),
+            checkIn,
+            checkOut,
+            guests,
+            arrival,
+            pets,
+            note: note.trim(),
+          }
+        : {
+            kind: "activity",
+            id: crypto.randomUUID(),
+            createdAt: new Date().toISOString(),
+            name: name.trim(),
+            email: email.trim(),
+            phone: phone.trim(),
+            activity: activity as ActivityId,
+            date,
+            question: question.trim(),
+          }
 
     setSending(true)
     try {
@@ -164,6 +221,8 @@ export function RequestForm() {
     setCopied(true)
   }
 
+  const asideItems = kind === "stay" ? t.form.aside : t.form.asideActivity
+
   return (
     <article className="mx-auto max-w-6xl px-4 py-12 md:px-6 md:py-16">
       <p className="text-sm tracking-[0.16em] text-moss uppercase">{t.form.eyebrow}</p>
@@ -185,19 +244,21 @@ export function RequestForm() {
       <div className="mt-10 grid items-start gap-8 lg:grid-cols-[0.85fr_1.15fr]">
         <aside className="overflow-hidden rounded-2xl bg-card ring-1 ring-foreground/10">
           <img
-            src="/photos/05-veranda.jpg"
+            src={kind === "activity" ? "/photos/tours-el-ojoche.jpg" : "/photos/05-veranda.jpg"}
             alt=""
-            className="h-56 w-full object-cover"
+            className="h-56 w-full object-cover object-top"
           />
           <div className="p-5">
-            <p className="font-heading text-2xl text-ink">{t.form.price}</p>
+            <p className="font-heading text-2xl text-ink">
+              {kind === "stay" ? t.form.price : t.form.priceActivity}
+            </p>
             <h2 className="mt-4 font-heading text-xl">{t.form.asideTitle}</h2>
             <ul className="mt-3 space-y-2 text-sm leading-relaxed text-foreground/80">
-              {t.form.aside.map((item) => (
+              {asideItems.map((item) => (
                 <li key={item}>{item}</li>
               ))}
             </ul>
-            {nights > 0 ? (
+            {kind === "stay" && nights > 0 ? (
               <p className="mt-4 text-sm text-moss">{nightLabel(nights, lang)}</p>
             ) : null}
           </div>
@@ -232,6 +293,42 @@ export function RequestForm() {
           </section>
         ) : (
           <form onSubmit={onSubmit} noValidate className="grid gap-4">
+            <fieldset className="grid gap-2">
+              <legend className="text-sm font-medium">{t.form.kindLabel}</legend>
+              <label
+                className={`flex cursor-pointer items-start gap-3 rounded-xl px-4 py-3 ring-1 ${
+                  kind === "stay"
+                    ? "bg-sand ring-ink/20"
+                    : "bg-sand/70 ring-transparent"
+                }`}
+              >
+                <input
+                  type="radio"
+                  name={`${formId}-kind`}
+                  className="mt-1 size-4 accent-[var(--primary)]"
+                  checked={kind === "stay"}
+                  onChange={() => setKind("stay")}
+                />
+                <span className="text-sm leading-relaxed">{t.form.kindStay}</span>
+              </label>
+              <label
+                className={`flex cursor-pointer items-start gap-3 rounded-xl px-4 py-3 ring-1 ${
+                  kind === "activity"
+                    ? "bg-sand ring-ink/20"
+                    : "bg-sand/70 ring-transparent"
+                }`}
+              >
+                <input
+                  type="radio"
+                  name={`${formId}-kind`}
+                  className="mt-1 size-4 accent-[var(--primary)]"
+                  checked={kind === "activity"}
+                  onChange={() => setKind("activity")}
+                />
+                <span className="text-sm leading-relaxed">{t.form.kindActivity}</span>
+              </label>
+            </fieldset>
+
             <Field label={t.form.name} error={errors.name} htmlFor={`${formId}-name`}>
               <Input
                 id={`${formId}-name`}
@@ -266,93 +363,153 @@ export function RequestForm() {
                 onChange={(event) => setPhone(event.target.value)}
               />
             </Field>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Field label={t.form.checkIn} error={errors.dates} htmlFor={`${formId}-in`}>
-                <Input
-                  id={`${formId}-in`}
-                  type="date"
-                  min={today || undefined}
-                  className={fieldClass}
-                  value={checkIn}
-                  aria-invalid={errors.dates ? true : undefined}
-                  onChange={(event) => setCheckIn(event.target.value)}
-                />
-              </Field>
-              <Field label={t.form.checkOut} htmlFor={`${formId}-out`}>
-                <Input
-                  id={`${formId}-out`}
-                  type="date"
-                  min={checkIn || today || undefined}
-                  className={fieldClass}
-                  value={checkOut}
-                  onChange={(event) => setCheckOut(event.target.value)}
-                />
-              </Field>
-            </div>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Field label={t.form.guests} htmlFor={`${formId}-guests`}>
-                <select
-                  id={`${formId}-guests`}
-                  className={`${fieldClass} w-full rounded-lg border border-input bg-card`}
-                  value={guests}
-                  onChange={(event) =>
-                    setGuests(event.target.value === "1" ? 1 : 2)
-                  }
+
+            {kind === "stay" ? (
+              <>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Field label={t.form.checkIn} error={errors.dates} htmlFor={`${formId}-in`}>
+                    <Input
+                      id={`${formId}-in`}
+                      type="date"
+                      min={today || undefined}
+                      className={fieldClass}
+                      value={checkIn}
+                      aria-invalid={errors.dates ? true : undefined}
+                      onChange={(event) => setCheckIn(event.target.value)}
+                    />
+                  </Field>
+                  <Field label={t.form.checkOut} htmlFor={`${formId}-out`}>
+                    <Input
+                      id={`${formId}-out`}
+                      type="date"
+                      min={checkIn || today || undefined}
+                      className={fieldClass}
+                      value={checkOut}
+                      onChange={(event) => setCheckOut(event.target.value)}
+                    />
+                  </Field>
+                </div>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Field label={t.form.guests} htmlFor={`${formId}-guests`}>
+                    <select
+                      id={`${formId}-guests`}
+                      className={`${fieldClass} w-full rounded-lg border border-input bg-card`}
+                      value={guests}
+                      onChange={(event) =>
+                        setGuests(event.target.value === "1" ? 1 : 2)
+                      }
+                    >
+                      <option value={1}>{t.form.guestOne}</option>
+                      <option value={2}>{t.form.guestTwo}</option>
+                    </select>
+                  </Field>
+                  <Field
+                    label={t.form.arrival}
+                    error={errors.arrival}
+                    htmlFor={`${formId}-arrival`}
+                  >
+                    <select
+                      id={`${formId}-arrival`}
+                      className={`${fieldClass} w-full rounded-lg border border-input bg-card`}
+                      value={arrival}
+                      aria-invalid={errors.arrival ? true : undefined}
+                      onChange={(event) => setArrival(event.target.value)}
+                    >
+                      <option value="">{t.form.arrivalUnset}</option>
+                      {arrivalTimes.map((time) => (
+                        <option key={time} value={time}>
+                          {time}
+                        </option>
+                      ))}
+                      <option value="unsure">{t.form.arrivalUnsure}</option>
+                    </select>
+                  </Field>
+                </div>
+                <label className="flex items-start gap-3 text-sm">
+                  <input
+                    type="checkbox"
+                    className="mt-1 size-4 accent-[var(--primary)]"
+                    checked={pets}
+                    onChange={(event) => setPets(event.target.checked)}
+                  />
+                  <span>{t.form.pets}</span>
+                </label>
+                <Field label={t.form.note} hint={t.form.noteHint} htmlFor={`${formId}-note`}>
+                  <Textarea
+                    id={`${formId}-note`}
+                    value={note}
+                    className="min-h-28 bg-card px-3 py-2 text-base md:text-sm"
+                    onChange={(event) => setNote(event.target.value)}
+                  />
+                </Field>
+                <div>
+                  <label className="flex items-start gap-3 text-sm">
+                    <input
+                      type="checkbox"
+                      className="mt-1 size-4 accent-[var(--primary)]"
+                      checked={rules}
+                      aria-invalid={errors.rules ? true : undefined}
+                      onChange={(event) => setRules(event.target.checked)}
+                    />
+                    <span>{t.form.rules}</span>
+                  </label>
+                  {errors.rules ? (
+                    <p className="mt-1 text-sm text-destructive">{errors.rules}</p>
+                  ) : null}
+                </div>
+              </>
+            ) : (
+              <>
+                <Field
+                  label={t.form.activity}
+                  error={errors.activity}
+                  htmlFor={`${formId}-activity`}
                 >
-                  <option value={1}>{t.form.guestOne}</option>
-                  <option value={2}>{t.form.guestTwo}</option>
-                </select>
-              </Field>
-              <Field label={t.form.arrival} error={errors.arrival} htmlFor={`${formId}-arrival`}>
-                <select
-                  id={`${formId}-arrival`}
-                  className={`${fieldClass} w-full rounded-lg border border-input bg-card`}
-                  value={arrival}
-                  aria-invalid={errors.arrival ? true : undefined}
-                  onChange={(event) => setArrival(event.target.value)}
+                  <select
+                    id={`${formId}-activity`}
+                    className={`${fieldClass} w-full rounded-lg border border-input bg-card`}
+                    value={activity}
+                    aria-invalid={errors.activity ? true : undefined}
+                    onChange={(event) =>
+                      setActivity(event.target.value as ActivityId | "")
+                    }
+                  >
+                    <option value="">{t.form.activityUnset}</option>
+                    {ACTIVITY_IDS.map((id) => (
+                      <option key={id} value={id}>
+                        {t.form.activities[id]}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+                <Field label={t.form.date} error={errors.date} htmlFor={`${formId}-date`}>
+                  <Input
+                    id={`${formId}-date`}
+                    type="date"
+                    min={today || undefined}
+                    className={fieldClass}
+                    value={date}
+                    aria-invalid={errors.date ? true : undefined}
+                    onChange={(event) => setDate(event.target.value)}
+                  />
+                </Field>
+                <Field
+                  label={t.form.question}
+                  hint={t.form.questionHint}
+                  error={errors.question}
+                  htmlFor={`${formId}-question`}
                 >
-                  <option value="">{t.form.arrivalUnset}</option>
-                  {arrivalTimes.map((time) => (
-                    <option key={time} value={time}>
-                      {time}
-                    </option>
-                  ))}
-                  <option value="unsure">{t.form.arrivalUnsure}</option>
-                </select>
-              </Field>
-            </div>
-            <label className="flex items-start gap-3 text-sm">
-              <input
-                type="checkbox"
-                className="mt-1 size-4 accent-[var(--primary)]"
-                checked={pets}
-                onChange={(event) => setPets(event.target.checked)}
-              />
-              <span>{t.form.pets}</span>
-            </label>
-            <Field label={t.form.note} hint={t.form.noteHint} htmlFor={`${formId}-note`}>
-              <Textarea
-                id={`${formId}-note`}
-                value={note}
-                className="min-h-28 bg-card px-3 py-2 text-base md:text-sm"
-                onChange={(event) => setNote(event.target.value)}
-              />
-            </Field>
-            <div>
-              <label className="flex items-start gap-3 text-sm">
-                <input
-                  type="checkbox"
-                  className="mt-1 size-4 accent-[var(--primary)]"
-                  checked={rules}
-                  aria-invalid={errors.rules ? true : undefined}
-                  onChange={(event) => setRules(event.target.checked)}
-                />
-                <span>{t.form.rules}</span>
-              </label>
-              {errors.rules ? (
-                <p className="mt-1 text-sm text-destructive">{errors.rules}</p>
-              ) : null}
-            </div>
+                  <Textarea
+                    id={`${formId}-question`}
+                    value={question}
+                    className="min-h-28 bg-card px-3 py-2 text-base md:text-sm"
+                    aria-invalid={errors.question ? true : undefined}
+                    onChange={(event) => setQuestion(event.target.value)}
+                  />
+                </Field>
+              </>
+            )}
+
             {sendError ? (
               <p className="text-sm text-destructive" role="alert">
                 {sendError}
@@ -363,7 +520,11 @@ export function RequestForm() {
               className="h-12 px-6 text-base"
               disabled={sending}
             >
-              {sending ? t.form.sending : t.form.submit}
+              {sending
+                ? t.form.sending
+                : kind === "stay"
+                  ? t.form.submit
+                  : t.form.submitActivity}
             </Button>
           </form>
         )}
@@ -384,10 +545,10 @@ export function RequestForm() {
                 <div>
                   <p className="font-medium">{request.name}</p>
                   <p className="text-sm text-muted-foreground">
-                    {formatStayDate(request.checkIn, lang)} –{" "}
-                    {formatStayDate(request.checkOut, lang)} ·{" "}
-                    {nightLabel(nightsBetween(request.checkIn, request.checkOut), lang)} ·{" "}
-                    {request.guests}
+                    {request.kind === "activity"
+                      ? `${activityLabel(request.activity, lang)} · `
+                      : null}
+                    {summaryLine(request)}
                   </p>
                 </div>
                 <Button
