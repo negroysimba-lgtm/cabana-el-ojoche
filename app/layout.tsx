@@ -1,4 +1,4 @@
-import type { Metadata } from "next"
+import type { Metadata, Viewport } from "next"
 import { Fraunces, Outfit } from "next/font/google"
 import { LanguageProvider } from "@/components/language"
 import { SiteShell } from "@/components/site-shell"
@@ -13,6 +13,12 @@ const fraunces = Fraunces({
   subsets: ["latin"],
   variable: "--font-fraunces",
 })
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+}
 
 export const metadata: Metadata = {
   title: "Cabaña El Ojoche · Hospedaje en Balgüe, Ometepe",

@@ -27,9 +27,9 @@ export function SiteHeader() {
       >
         {t.skip}
       </a>
-      <div className="mx-auto max-w-6xl px-4 py-3 md:flex md:items-center md:gap-3 md:px-6">
+      <div className="mx-auto max-w-6xl px-4 py-2.5 md:flex md:items-center md:gap-3 md:px-6 md:py-3">
         <div className="flex items-center justify-between gap-3 md:contents">
-        <Link href="/" className="shrink-0 font-heading text-2xl leading-none tracking-tight text-ink">
+        <Link href="/" className="shrink-0 font-heading text-xl leading-none tracking-tight text-ink md:text-2xl">
           El Ojoche
         </Link>
         <div className="flex shrink-0 items-center gap-1 md:order-3" role="group" aria-label="Language">
@@ -40,7 +40,7 @@ export function SiteHeader() {
               onClick={() => setLang(code)}
               aria-pressed={lang === code}
               className={cn(
-                "rounded-md px-2 py-1 text-xs font-medium tracking-wide uppercase",
+                "min-h-9 min-w-9 rounded-md px-2 text-xs font-medium tracking-wide uppercase",
                 lang === code
                   ? "bg-ink text-primary-foreground"
                   : "text-muted-foreground hover:text-foreground"
@@ -51,7 +51,10 @@ export function SiteHeader() {
           ))}
         </div>
         </div>
-        <nav className="mt-2 flex flex-wrap items-center gap-x-0.5 gap-y-1 md:order-2 md:mt-0 md:min-w-0 md:flex-1 md:flex-nowrap md:gap-1" aria-label="Menu">
+        <nav
+          className="-mx-4 mt-2 flex items-center gap-1 overflow-x-auto px-4 pb-0.5 md:order-2 md:mx-0 md:mt-0 md:min-w-0 md:flex-1 md:flex-wrap md:overflow-visible md:px-0"
+          aria-label="Menu"
+        >
           {links.map((link) => {
             const active = pathname === link.href
             return (
@@ -60,7 +63,7 @@ export function SiteHeader() {
                 href={link.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "shrink-0 rounded-full px-2 py-1.5 text-sm transition-colors md:px-3",
+                  "shrink-0 rounded-full px-3 py-2 text-sm transition-colors whitespace-nowrap",
                   active
                     ? "bg-primary text-primary-foreground"
                     : "text-foreground/80 hover:bg-sand hover:text-foreground"

@@ -47,7 +47,8 @@ type FieldErrors = {
   question?: string
 }
 
-const fieldClass = "h-11 bg-card px-3 text-base md:text-sm"
+const fieldClass =
+  "h-12 w-full rounded-lg border border-input bg-card px-3 text-base md:h-11 md:text-sm"
 
 export function RequestForm() {
   const { t, lang } = useI18n()
@@ -154,7 +155,16 @@ export function RequestForm() {
 
     setErrors(nextErrors)
     setSendError(null)
-    if (Object.keys(nextErrors).length > 0) return
+    if (Object.keys(nextErrors).length > 0) {
+      window.requestAnimationFrame(() => {
+        const first = document.querySelector<HTMLElement>(
+          "[aria-invalid='true'], [role='alert']"
+        )
+        first?.scrollIntoView({ behavior: "smooth", block: "center" })
+        first?.focus?.()
+      })
+      return
+    }
 
     const request: ContactRequest =
       kind === "stay"
@@ -224,14 +234,16 @@ export function RequestForm() {
   const asideItems = kind === "stay" ? t.form.aside : t.form.asideActivity
 
   return (
-    <article className="mx-auto max-w-6xl px-4 py-12 md:px-6 md:py-16">
+    <article className="mx-auto max-w-6xl px-4 py-8 pb-10 md:px-6 md:py-16">
       <p className="text-sm tracking-[0.16em] text-moss uppercase">{t.form.eyebrow}</p>
       <h1 className="mt-3 max-w-3xl font-heading text-4xl leading-tight text-ink sm:text-6xl">
         {t.form.title}
       </h1>
-      <p className="mt-5 max-w-2xl text-lg leading-relaxed">{t.form.lead}</p>
+      <p className="mt-4 max-w-2xl text-base leading-relaxed md:mt-5 md:text-lg">
+        {t.form.lead}
+      </p>
 
-      <ol className="mt-8 grid gap-3 md:grid-cols-3">
+      <ol className="mt-8 hidden gap-3 md:grid md:grid-cols-3">
         {t.steps.map((step, index) => (
           <li key={step.title} className="rounded-2xl bg-sand px-4 py-4">
             <p className="font-heading text-3xl text-clay">{index + 1}</p>
@@ -241,18 +253,20 @@ export function RequestForm() {
         ))}
       </ol>
 
-      <div className="mt-10 grid items-start gap-8 lg:grid-cols-[0.85fr_1.15fr]">
-        <aside className="overflow-hidden rounded-2xl bg-card ring-1 ring-foreground/10">
+      <div className="mt-8 grid items-start gap-6 lg:mt-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-8">
+        <aside className="order-2 overflow-hidden rounded-2xl bg-card ring-1 ring-foreground/10 lg:order-1">
           <img
             src={kind === "activity" ? "/photos/tours-el-ojoche.jpg" : "/photos/05-veranda.jpg"}
             alt=""
-            className="h-56 w-full object-cover object-top"
+            className="hidden h-56 w-full object-cover object-top sm:block"
           />
-          <div className="p-5">
-            <p className="font-heading text-2xl text-ink">
+          <div className="p-4 sm:p-5">
+            <p className="font-heading text-xl text-ink sm:text-2xl">
               {kind === "stay" ? t.form.price : t.form.priceActivity}
             </p>
-            <h2 className="mt-4 font-heading text-xl">{t.form.asideTitle}</h2>
+            <h2 className="mt-3 font-heading text-lg sm:mt-4 sm:text-xl">
+              {t.form.asideTitle}
+            </h2>
             <ul className="mt-3 space-y-2 text-sm leading-relaxed text-foreground/80">
               {asideItems.map((item) => (
                 <li key={item}>{item}</li>
@@ -265,7 +279,10 @@ export function RequestForm() {
         </aside>
 
         {latest ? (
-          <section className="rounded-2xl bg-sand/80 p-6" aria-live="polite">
+          <section
+            className="order-1 rounded-2xl bg-sand/80 p-5 sm:p-6 lg:order-2"
+            aria-live="polite"
+          >
             <h2 className="font-heading text-3xl text-ink">{t.form.successTitle}</h2>
             <p className="mt-3 leading-relaxed">{t.form.successBody}</p>
             <pre className="mt-5 overflow-x-auto rounded-xl bg-card p-4 text-sm whitespace-pre-wrap">
@@ -292,11 +309,15 @@ export function RequestForm() {
             </div>
           </section>
         ) : (
-          <form onSubmit={onSubmit} noValidate className="grid gap-4">
+          <form
+            onSubmit={onSubmit}
+            noValidate
+            className="order-1 grid gap-4 lg:order-2"
+          >
             <fieldset className="grid gap-2">
               <legend className="text-sm font-medium">{t.form.kindLabel}</legend>
               <label
-                className={`flex cursor-pointer items-start gap-3 rounded-xl px-4 py-3 ring-1 ${
+                className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-xl px-4 py-3.5 ring-1 ${
                   kind === "stay"
                     ? "bg-sand ring-ink/20"
                     : "bg-sand/70 ring-transparent"
@@ -305,14 +326,16 @@ export function RequestForm() {
                 <input
                   type="radio"
                   name={`${formId}-kind`}
-                  className="mt-1 size-4 accent-[var(--primary)]"
+                  className="size-5 shrink-0 accent-[var(--primary)]"
                   checked={kind === "stay"}
                   onChange={() => setKind("stay")}
                 />
-                <span className="text-sm leading-relaxed">{t.form.kindStay}</span>
+                <span className="text-base leading-snug md:text-sm">
+                  {t.form.kindStay}
+                </span>
               </label>
               <label
-                className={`flex cursor-pointer items-start gap-3 rounded-xl px-4 py-3 ring-1 ${
+                className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-xl px-4 py-3.5 ring-1 ${
                   kind === "activity"
                     ? "bg-sand ring-ink/20"
                     : "bg-sand/70 ring-transparent"
@@ -321,11 +344,13 @@ export function RequestForm() {
                 <input
                   type="radio"
                   name={`${formId}-kind`}
-                  className="mt-1 size-4 accent-[var(--primary)]"
+                  className="size-5 shrink-0 accent-[var(--primary)]"
                   checked={kind === "activity"}
                   onChange={() => setKind("activity")}
                 />
-                <span className="text-sm leading-relaxed">{t.form.kindActivity}</span>
+                <span className="text-base leading-snug md:text-sm">
+                  {t.form.kindActivity}
+                </span>
               </label>
             </fieldset>
 
@@ -335,6 +360,8 @@ export function RequestForm() {
                 className={fieldClass}
                 value={name}
                 autoComplete="name"
+                autoCapitalize="words"
+                enterKeyHint="next"
                 aria-invalid={errors.name ? true : undefined}
                 onChange={(event) => setName(event.target.value)}
               />
@@ -343,9 +370,11 @@ export function RequestForm() {
               <Input
                 id={`${formId}-email`}
                 type="email"
+                inputMode="email"
                 className={fieldClass}
                 value={email}
                 autoComplete="email"
+                enterKeyHint="next"
                 aria-invalid={errors.email ? true : undefined}
                 onChange={(event) => setEmail(event.target.value)}
               />
@@ -357,9 +386,12 @@ export function RequestForm() {
             >
               <Input
                 id={`${formId}-phone`}
+                type="tel"
+                inputMode="tel"
                 className={fieldClass}
                 value={phone}
                 autoComplete="tel"
+                enterKeyHint="next"
                 onChange={(event) => setPhone(event.target.value)}
               />
             </Field>
@@ -393,7 +425,7 @@ export function RequestForm() {
                   <Field label={t.form.guests} htmlFor={`${formId}-guests`}>
                     <select
                       id={`${formId}-guests`}
-                      className={`${fieldClass} w-full rounded-lg border border-input bg-card`}
+                      className={fieldClass}
                       value={guests}
                       onChange={(event) =>
                         setGuests(event.target.value === "1" ? 1 : 2)
@@ -410,7 +442,7 @@ export function RequestForm() {
                   >
                     <select
                       id={`${formId}-arrival`}
-                      className={`${fieldClass} w-full rounded-lg border border-input bg-card`}
+                      className={fieldClass}
                       value={arrival}
                       aria-invalid={errors.arrival ? true : undefined}
                       onChange={(event) => setArrival(event.target.value)}
@@ -425,10 +457,10 @@ export function RequestForm() {
                     </select>
                   </Field>
                 </div>
-                <label className="flex items-start gap-3 text-sm">
+                <label className="flex min-h-11 items-center gap-3 text-base md:text-sm">
                   <input
                     type="checkbox"
-                    className="mt-1 size-4 accent-[var(--primary)]"
+                    className="size-5 shrink-0 accent-[var(--primary)]"
                     checked={pets}
                     onChange={(event) => setPets(event.target.checked)}
                   />
@@ -438,15 +470,15 @@ export function RequestForm() {
                   <Textarea
                     id={`${formId}-note`}
                     value={note}
-                    className="min-h-28 bg-card px-3 py-2 text-base md:text-sm"
+                    className="min-h-28 bg-card px-3 py-3 text-base md:py-2 md:text-sm"
                     onChange={(event) => setNote(event.target.value)}
                   />
                 </Field>
                 <div>
-                  <label className="flex items-start gap-3 text-sm">
+                  <label className="flex min-h-11 items-start gap-3 text-base md:text-sm">
                     <input
                       type="checkbox"
-                      className="mt-1 size-4 accent-[var(--primary)]"
+                      className="mt-0.5 size-5 shrink-0 accent-[var(--primary)]"
                       checked={rules}
                       aria-invalid={errors.rules ? true : undefined}
                       onChange={(event) => setRules(event.target.checked)}
@@ -454,7 +486,9 @@ export function RequestForm() {
                     <span>{t.form.rules}</span>
                   </label>
                   {errors.rules ? (
-                    <p className="mt-1 text-sm text-destructive">{errors.rules}</p>
+                    <p className="mt-1 text-sm text-destructive" role="alert">
+                      {errors.rules}
+                    </p>
                   ) : null}
                 </div>
               </>
@@ -467,7 +501,7 @@ export function RequestForm() {
                 >
                   <select
                     id={`${formId}-activity`}
-                    className={`${fieldClass} w-full rounded-lg border border-input bg-card`}
+                    className={fieldClass}
                     value={activity}
                     aria-invalid={errors.activity ? true : undefined}
                     onChange={(event) =>
@@ -502,7 +536,7 @@ export function RequestForm() {
                   <Textarea
                     id={`${formId}-question`}
                     value={question}
-                    className="min-h-28 bg-card px-3 py-2 text-base md:text-sm"
+                    className="min-h-32 bg-card px-3 py-3 text-base md:min-h-28 md:py-2 md:text-sm"
                     aria-invalid={errors.question ? true : undefined}
                     onChange={(event) => setQuestion(event.target.value)}
                   />
@@ -515,17 +549,19 @@ export function RequestForm() {
                 {sendError}
               </p>
             ) : null}
-            <Button
-              type="submit"
-              className="h-12 px-6 text-base"
-              disabled={sending}
-            >
-              {sending
-                ? t.form.sending
-                : kind === "stay"
-                  ? t.form.submit
-                  : t.form.submitActivity}
-            </Button>
+            <div className="sticky bottom-0 z-20 -mx-4 mt-2 border-t border-border/70 bg-background/95 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-md md:static md:mx-0 md:mt-0 md:border-0 md:bg-transparent md:p-0 md:backdrop-blur-none">
+              <Button
+                type="submit"
+                className="h-12 w-full px-6 text-base md:w-auto"
+                disabled={sending}
+              >
+                {sending
+                  ? t.form.sending
+                  : kind === "stay"
+                    ? t.form.submit
+                    : t.form.submitActivity}
+              </Button>
+            </div>
           </form>
         )}
       </div>

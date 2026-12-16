@@ -18,26 +18,26 @@ export function HomeView() {
           className="absolute inset-0 h-full w-full object-cover object-[center_35%]"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/45 to-ink/15" />
-        <div className="relative mx-auto flex min-h-[92svh] max-w-6xl flex-col justify-end px-4 pt-24 pb-24 md:px-6 md:pb-28">
+        <div className="relative mx-auto flex min-h-[92svh] max-w-6xl flex-col justify-end px-4 pt-24 pb-28 md:px-6 md:pb-28">
           <p className="text-sm tracking-[0.18em] text-primary-foreground/80 uppercase">
             {t.hero.kicker}
           </p>
           <h1 className="mt-3 max-w-3xl font-heading text-5xl leading-[0.95] text-primary-foreground sm:text-7xl">
             {t.hero.title}
           </h1>
-          <p className="mt-5 max-w-xl text-lg leading-relaxed text-primary-foreground/90">
+          <p className="mt-5 max-w-xl text-base leading-relaxed text-primary-foreground/90 sm:text-lg">
             {t.hero.lead}
           </p>
-          <div className="mt-8 flex flex-wrap items-center gap-3">
+          <div className="mt-8 flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">
             <Link
               href="/reservar"
-              className="inline-flex h-12 items-center rounded-full bg-clay px-6 text-sm font-medium text-white shadow-[0_10px_24px_rgba(180,90,40,0.45)] hover:bg-clay/90"
+              className="inline-flex h-12 w-full items-center justify-center rounded-full bg-clay px-6 text-sm font-medium text-white shadow-[0_10px_24px_rgba(180,90,40,0.45)] hover:bg-clay/90 sm:w-auto"
             >
               {t.hero.primary}
             </Link>
             <Link
               href="/cabana-balgue#fotos"
-              className="inline-flex h-12 items-center rounded-full border border-white/40 px-6 text-sm text-white hover:bg-white/10"
+              className="inline-flex h-12 w-full items-center justify-center rounded-full border border-white/40 px-6 text-sm text-white hover:bg-white/10 sm:w-auto"
             >
               {t.hero.secondary}
             </Link>
