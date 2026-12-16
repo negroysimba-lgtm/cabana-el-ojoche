@@ -92,6 +92,10 @@ export type Copy = {
     lead: string
     asideTitle: string
     aside: string[]
+    asideActivity: string[]
+    kindLabel: string
+    kindStay: string
+    kindActivity: string
     name: string
     email: string
     phone: string
@@ -107,8 +111,23 @@ export type Copy = {
     pets: string
     note: string
     noteHint: string
+    activity: string
+    activityUnset: string
+    activities: Record<
+      | "volcanoes"
+      | "kayak"
+      | "coffee"
+      | "petroglyphs"
+      | "tierra-colorada"
+      | "scooter",
+      string
+    >
+    date: string
+    question: string
+    questionHint: string
     rules: string
     submit: string
+    submitActivity: string
     sending: string
     errors: {
       name: string
@@ -118,6 +137,9 @@ export type Copy = {
       past: string
       arrival: string
       rules: string
+      activity: string
+      date: string
+      question: string
       send: string
     }
     successTitle: string
@@ -133,6 +155,7 @@ export type Copy = {
     petsYes: string
     petsNo: string
     price: string
+    priceActivity: string
   }
   footer: { line: string; note: string; booking: string }
   action: { stay: string; tours: string; hint: string }
@@ -391,9 +414,9 @@ export const copy: Record<Lang, Copy> = {
         "Cartel de Ojoche Adventure: volcanes, kayak, tour de café, petroglifos y la vista de Tierra Colorada y Punta Gorda. WhatsApp +505 8715 3670.",
     },
     form: {
-      eyebrow: "Solicitud",
-      title: "Pide estas noches.",
-      lead: "Esto es una solicitud, no una reserva confirmada. Al enviarla, Junior recibe un correo. Él responde si esas noches están libres.",
+      eyebrow: "Contacto",
+      title: "Escribe a Junior.",
+      lead: "Puedes pedir noches en la cabaña, o preguntar por un tour o el scooter. Al enviarlo, Junior recibe un correo. Nada queda reservado hasta que él responda.",
       asideTitle: "Antes de enviar",
       aside: [
         "La casa es para dos personas.",
@@ -401,6 +424,15 @@ export const copy: Record<Lang, Copy> = {
         "Se paga al llegar, en efectivo.",
         "Junior confirma en persona si esas noches están libres.",
       ],
+      asideActivity: [
+        "Elige la actividad y el día que te interesa.",
+        "Cuéntale qué quieres saber: horario, dificultad, precio.",
+        "Junior responde por correo o WhatsApp.",
+        "Nada queda apartado hasta que él diga que sí.",
+      ],
+      kindLabel: "¿Qué necesitas?",
+      kindStay: "Pedir noches en la cabaña",
+      kindActivity: "Preguntar por un tour o el scooter",
       name: "Nombre",
       email: "Correo",
       phone: "Teléfono o WhatsApp",
@@ -416,33 +448,51 @@ export const copy: Record<Lang, Copy> = {
       pets: "Llevo una mascota",
       note: "Mensaje para Junior",
       noteHint: "El ferry, la comida, una caminata, una bici. Lo que tenga que saber.",
+      activity: "Actividad",
+      activityUnset: "Elige una actividad",
+      activities: {
+        volcanoes: "Volcanes",
+        kayak: "Kayak",
+        coffee: "Tour de café",
+        petroglyphs: "Petroglifos",
+        "tierra-colorada": "Tierra Colorada y Punta Gorda",
+        scooter: "Scooter",
+      },
+      date: "Día que te interesa",
+      question: "Tu pregunta",
+      questionHint: "Horario, dificultad, precio, cuántas personas. Lo que quieras saber.",
       rules: "Leí las reglas: dos huéspedes, no fumar, no fiestas, pago en efectivo.",
       submit: "Enviar la solicitud",
+      submitActivity: "Enviar la pregunta",
       sending: "Enviando…",
       errors: {
         name: "Escribe tu nombre.",
         email: "Esto no parece un correo.",
         dates: "La salida tiene que ser después de la llegada.",
         missing: "Elige la fecha de llegada y la de salida.",
-        past: "La llegada no puede estar en el pasado.",
+        past: "La fecha no puede estar en el pasado.",
         arrival: "Elige una hora aproximada.",
         rules: "Marca las reglas de la casa.",
+        activity: "Elige una actividad.",
+        date: "Elige el día.",
+        question: "Escribe tu pregunta.",
         send: "No se pudo enviar ahora. Inténtalo de nuevo, o escribe a Junior por WhatsApp.",
       },
-      successTitle: "La solicitud llegó a Junior.",
+      successTitle: "El mensaje llegó a Junior.",
       successBody:
-        "También quedó en este navegador. Hasta que él responda, las noches no están reservadas.",
-      copy: "Copiar la solicitud",
+        "También quedó en este navegador. Hasta que él responda, nada queda reservado.",
+      copy: "Copiar el mensaje",
       copied: "Copiado",
       mail: "Abrir en el correo",
-      another: "Otra solicitud",
-      savedTitle: "Solicitudes en este navegador",
-      savedEmpty: "Todavía no hay solicitudes en este navegador.",
+      another: "Otro mensaje",
+      savedTitle: "Mensajes en este navegador",
+      savedEmpty: "Todavía no hay mensajes en este navegador.",
       remove: "Quitar",
       nights: "Noches",
       petsYes: "Con mascota",
       petsNo: "Sin mascota",
       price: "Precio a consultar",
+      priceActivity: "Tours y scooter a consultar",
     },
     footer: {
       line: "Cabaña El Ojoche · Balgüe, Isla de Ometepe",
@@ -715,9 +765,9 @@ export const copy: Record<Lang, Copy> = {
         "Ojoche Adventure poster: volcanoes, kayaking, a coffee tour, petroglyphs, and the Tierra Colorada and Punta Gorda view. WhatsApp +505 8715 3670.",
     },
     form: {
-      eyebrow: "Request",
-      title: "Ask for these nights.",
-      lead: "This is a request, not a confirmed booking. When you send it, Junior gets an email. He replies if those nights are free.",
+      eyebrow: "Contact",
+      title: "Write to Junior.",
+      lead: "You can ask for nights in the cabin, or ask about a tour or the scooter. When you send it, Junior gets an email. Nothing is reserved until he replies.",
       asideTitle: "Before you send",
       aside: [
         "The house is for two people.",
@@ -725,6 +775,15 @@ export const copy: Record<Lang, Copy> = {
         "You pay on arrival, in cash.",
         "Junior confirms in person whether the nights are free.",
       ],
+      asideActivity: [
+        "Pick the activity and the day you have in mind.",
+        "Tell him what you want to know: time, difficulty, price.",
+        "Junior replies by email or WhatsApp.",
+        "Nothing is held until he says yes.",
+      ],
+      kindLabel: "What do you need?",
+      kindStay: "Ask for nights in the cabin",
+      kindActivity: "Ask about a tour or the scooter",
       name: "Name",
       email: "Email",
       phone: "Phone or WhatsApp",
@@ -740,33 +799,51 @@ export const copy: Record<Lang, Copy> = {
       pets: "I am bringing a pet",
       note: "Note for Junior",
       noteHint: "The ferry, food, a hike, a bike. Whatever he should know.",
+      activity: "Activity",
+      activityUnset: "Choose an activity",
+      activities: {
+        volcanoes: "Volcanoes",
+        kayak: "Kayak",
+        coffee: "Coffee tour",
+        petroglyphs: "Petroglyphs",
+        "tierra-colorada": "Tierra Colorada and Punta Gorda",
+        scooter: "Scooter",
+      },
+      date: "Day you have in mind",
+      question: "Your question",
+      questionHint: "Timing, difficulty, price, how many people. Whatever you want to know.",
       rules: "I have read the house rules: two guests, no smoking, no parties, cash payment.",
       submit: "Send the request",
+      submitActivity: "Send the question",
       sending: "Sending…",
       errors: {
         name: "Add your name.",
         email: "That does not look like an email address.",
         dates: "Departure has to be after arrival.",
         missing: "Choose an arrival date and a departure date.",
-        past: "Arrival cannot be in the past.",
+        past: "The date cannot be in the past.",
         arrival: "Choose roughly when you will arrive.",
         rules: "Tick the house rules.",
+        activity: "Choose an activity.",
+        date: "Choose the day.",
+        question: "Write your question.",
         send: "It could not be sent just now. Try again, or write to Junior on WhatsApp.",
       },
-      successTitle: "The request reached Junior.",
+      successTitle: "The message reached Junior.",
       successBody:
-        "It is also kept in this browser. Until he replies, the nights are not held.",
-      copy: "Copy the request",
+        "It is also kept in this browser. Until he replies, nothing is held.",
+      copy: "Copy the message",
       copied: "Copied",
       mail: "Open in your mail",
-      another: "Another request",
-      savedTitle: "Requests on this device",
-      savedEmpty: "No requests in this browser yet.",
+      another: "Another message",
+      savedTitle: "Messages on this device",
+      savedEmpty: "No messages in this browser yet.",
       remove: "Remove",
       nights: "Nights",
       petsYes: "Pet coming",
       petsNo: "No pet",
       price: "Price on request",
+      priceActivity: "Tours and scooter on request",
     },
     footer: {
       line: "Cabaña El Ojoche · Balgüe, Isla de Ometepe",
