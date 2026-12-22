@@ -21,6 +21,7 @@ export const viewport: Viewport = {
 }
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://www.cabana-el-ojoche.com"),
   title: "Cabaña El Ojoche · Hospedaje en Balgüe, Ometepe",
   description:
     "Hospedaje en Balgüe, Isla de Ometepe. Cabaña para dos con cocina, jardín y porche. Cabin in Balgüe. Reserva directo con Junior.",

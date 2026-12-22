@@ -1,5 +1,11 @@
+import { BusinessJsonLd } from "@/components/business-jsonld"
 import { HomeView } from "@/components/home-view"
 
 export default function Page() {
-  return <HomeView />
+  return (
+    <>
+      <BusinessJsonLd kind="cabin" />
+      <HomeView />
+    </>
+  )
 }
