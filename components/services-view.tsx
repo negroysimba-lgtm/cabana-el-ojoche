@@ -1,11 +1,14 @@
 "use client"
 
 import Link from "next/link"
+import { GoogleReviewCard } from "@/components/google-review"
+import { GoogleReviews } from "@/components/google-reviews"
 import { useI18n } from "@/components/language"
+import { googleProfiles } from "@/lib/google"
 
 const posterSrc = "/photos/tours-el-ojoche.jpg"
 const whatsapp = "https://wa.me/50587153670"
-const maps = "https://www.google.com/maps?cid=326895065897134768"
+const maps = googleProfiles.tours.maps
 
 export function ServicesView() {
   const { t } = useI18n()
@@ -77,7 +80,12 @@ export function ServicesView() {
               </div>
             ))}
           </dl>
-          <a href={maps} className="mt-4 inline-block text-sm underline underline-offset-4">
+          <a
+            href={maps}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-4 inline-block text-sm underline underline-offset-4"
+          >
             {t.services.maps}
           </a>
         </div>
@@ -94,16 +102,11 @@ export function ServicesView() {
       </section>
 
       <section className="mx-auto max-w-6xl px-4 pb-8 md:px-6">
-        <h2 className="font-heading text-3xl text-ink">{t.services.reviewsTitle}</h2>
-        <p className="mt-3 max-w-2xl text-foreground/80">{t.services.reviewsLead}</p>
-        <ul className="mt-6 grid gap-4 md:grid-cols-2">
-          {t.services.reviews.map((review) => (
-            <li key={review.name} className="rounded-2xl bg-sand/70 p-5">
-              <p className="leading-relaxed">“{review.quote}”</p>
-              <p className="mt-3 text-sm text-muted-foreground">{review.name}</p>
-            </li>
-          ))}
-        </ul>
+        <GoogleReviews kind="tours" />
+      </section>
+
+      <section className="mx-auto max-w-6xl px-4 pb-12 md:px-6">
+        <GoogleReviewCard kind="tours" />
       </section>
 
       <section className="bg-clay text-white">
