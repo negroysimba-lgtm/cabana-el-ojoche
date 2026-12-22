@@ -157,7 +157,27 @@ export type Copy = {
     price: string
     priceActivity: string
   }
-  footer: { line: string; note: string; booking: string }
+  google: {
+    listing: string
+    review: string
+    cabin: { eyebrow: string; title: string; body: string; score: string }
+    tours: { eyebrow: string; title: string; body: string; score: string }
+    reviews: {
+      count: string
+      all: string
+      cabin: { eyebrow: string; title: string; lead: string }
+      tours: { eyebrow: string; title: string; lead: string }
+    }
+  }
+  footer: {
+    line: string
+    note: string
+    booking: string
+    cabin: string
+    tours: string
+    reviewCabin: string
+    reviewTours: string
+  }
   action: { stay: string; tours: string; hint: string }
   pull: { value: string; label: string }[]
   steps: { title: string; text: string }[]
@@ -335,7 +355,7 @@ export const copy: Record<Lang, Copy> = {
       eyebrow: "Ojoche Adventure · Balgüe",
       title: "Tours y aventuras en la isla.",
       lead: "El cartel de Junior: volcanes, kayak, café, petroglifos y la vista de Tierra Colorada y Punta Gorda. El scooter se pide aparte.",
-      score: "5,0 · 21 reseñas en Google",
+      score: "5,0 · 22 reseñas en Google",
       p1: "Quien fue con él escribe del Concepción, del Maderas, de la cascada San Ramón, del kayak al atardecer y del Río Istián. El cartel suma el tour de café, los petroglifos y Tierra Colorada con Punta Gorda. Nació en Balgüe, y arma la salida aunque le escribas el día anterior.",
       p2: "El precio no está fijado aquí. Se acuerda con Junior. El teléfono público de la ficha es +505 8715 3670, también por WhatsApp.",
       whatsapp: "Escribir por WhatsApp",
@@ -383,7 +403,7 @@ export const copy: Record<Lang, Copy> = {
         { label: "Volcanes", value: "Zapatos cerrados, comida y bastante agua" },
       ],
       reviewsTitle: "Lo que cuentan de las salidas",
-      reviewsLead: "Fragmentos de reseñas públicas de la ficha de Google. Cinco estrellas, 21 reseñas.",
+      reviewsLead: "Fragmentos de reseñas públicas de la ficha de Google. Cinco estrellas, 22 reseñas.",
       reviews: [
         {
           name: "Emily Barlow",
@@ -494,10 +514,44 @@ export const copy: Record<Lang, Copy> = {
       price: "Precio a consultar",
       priceActivity: "Tours y scooter a consultar",
     },
+    google: {
+      listing: "Ver el perfil en Google",
+      review: "Dejar una reseña en Google",
+      cabin: {
+        eyebrow: "Google · la cabaña",
+        title: "¿Te quedaste en El Ojoche? ¡Tu reseña nos alegra muchísimo!",
+        body: "Si la casa, el jardín o la bienvenida de Junior te gustaron, déjale una reseña en Google. Para él vale muchísimo, y a otros viajeros les ayuda a encontrar la cabaña.",
+        score: "4,8 · 19 reseñas en Google",
+      },
+      tours: {
+        eyebrow: "Google · los tours",
+        title: "¿Saliste con Junior? ¡Cuéntalo en Google!",
+        body: "Una reseña después del volcán, el kayak o el scooter le llena de gusto. De verdad se lo agradece, y se lo agradecemos contigo.",
+        score: "5,0 · 22 reseñas en Google",
+      },
+      reviews: {
+        count: "reseñas en Google",
+        all: "Ver todas las reseñas en Google",
+        cabin: {
+          eyebrow: "Google",
+          title: "Lo que dejan escrito de la cabaña",
+          lead: "Unas reseñas públicas de la ficha de Google. El promedio es 4,8.",
+        },
+        tours: {
+          eyebrow: "Google",
+          title: "Lo que dejan escrito de las salidas",
+          lead: "Unas reseñas públicas de la ficha de Google. El promedio es 5,0.",
+        },
+      },
+    },
     footer: {
       line: "Cabaña El Ojoche · Balgüe, Isla de Ometepe",
       note: "Alquiler directo. Este sitio no forma parte de Booking.com.",
       booking: "La ficha de donde salen estas fotos",
+      cabin: "Google: la cabaña",
+      tours: "Google: los tours",
+      reviewCabin: "Reseña de la cabaña en Google",
+      reviewTours: "Reseña de los tours en Google",
     },
     action: {
       stay: "Pedir la cabaña",
@@ -686,7 +740,7 @@ export const copy: Record<Lang, Copy> = {
       eyebrow: "Ojoche Adventure · Balgüe",
       title: "Tours and adventures on the island.",
       lead: "Junior’s poster: volcanoes, kayaking, coffee, petroglyphs, and the view at Tierra Colorada and Punta Gorda. The scooter is separate.",
-      score: "5.0 · 21 Google reviews",
+      score: "5.0 · 22 Google reviews",
       p1: "People who went with him write about Concepción, Maderas, San Ramón waterfall, sunset kayaking, and Río Istián. His poster also lists a coffee tour, petroglyphs, and Tierra Colorada with Punta Gorda. He was born in Balgüe, and he can set a trip up even if you write the day before.",
       p2: "The price is not fixed on this site. You agree it with Junior. The public number on the listing is +505 8715 3670, also on WhatsApp.",
       whatsapp: "Write on WhatsApp",
@@ -734,7 +788,7 @@ export const copy: Record<Lang, Copy> = {
         { label: "Volcanoes", value: "Closed shoes, food, and plenty of water" },
       ],
       reviewsTitle: "What people say about the trips",
-      reviewsLead: "Short lines from public Google reviews. Five stars, 21 reviews.",
+      reviewsLead: "Short lines from public Google reviews. Five stars, 22 reviews.",
       reviews: [
         {
           name: "Emily Barlow",
@@ -845,10 +899,44 @@ export const copy: Record<Lang, Copy> = {
       price: "Price on request",
       priceActivity: "Tours and scooter on request",
     },
+    google: {
+      listing: "See the Google profile",
+      review: "Leave a Google review",
+      cabin: {
+        eyebrow: "Google · the cabin",
+        title: "Did you stay at El Ojoche? A review would mean the world.",
+        body: "If the house, the garden, or Junior’s welcome stayed with you, please leave a Google review. It helps him enormously, and it helps the next travelers find the cabin.",
+        score: "4.8 · 19 Google reviews",
+      },
+      tours: {
+        eyebrow: "Google · the tours",
+        title: "Did you go out with Junior? Tell Google about it.",
+        body: "A review after the volcano, the kayak, or the scooter makes him genuinely happy. We would be hugely grateful, and so would he.",
+        score: "5.0 · 22 Google reviews",
+      },
+      reviews: {
+        count: "Google reviews",
+        all: "See every review on Google",
+        cabin: {
+          eyebrow: "Google",
+          title: "What guests wrote about the cabin",
+          lead: "A few public reviews from the Google listing. The average is 4.8.",
+        },
+        tours: {
+          eyebrow: "Google",
+          title: "What people wrote about the outings",
+          lead: "A few public reviews from the Google listing. The average is 5.0.",
+        },
+      },
+    },
     footer: {
       line: "Cabaña El Ojoche · Balgüe, Isla de Ometepe",
       note: "A direct rental. This site is not part of Booking.com.",
       booking: "The listing these photos come from",
+      cabin: "Google: the cabin",
+      tours: "Google: the tours",
+      reviewCabin: "Review the cabin on Google",
+      reviewTours: "Review the tours on Google",
     },
     action: {
       stay: "Ask for the cabin",
