@@ -2,6 +2,7 @@
 
 import Link from "next/link"
 import { useI18n } from "@/components/language"
+import { googleProfiles } from "@/lib/google"
 import { photos } from "@/lib/photos"
 
 const mapSrc =
@@ -93,12 +94,22 @@ export function AreaView() {
             loading="lazy"
           />
         </div>
-        <a
-          href={mapHref}
-          className="mt-3 inline-block text-sm underline underline-offset-4"
-        >
-          {t.area.mapLink}
-        </a>
+        <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2">
+          <a
+            href={mapHref}
+            className="inline-block text-sm underline underline-offset-4"
+          >
+            {t.area.mapLink}
+          </a>
+          <a
+            href={googleProfiles.cabin.maps}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-11 items-center text-sm underline underline-offset-4"
+          >
+            {t.google.listing}
+          </a>
+        </div>
       </section>
 
       <section className="mt-12 bg-ink text-primary-foreground">

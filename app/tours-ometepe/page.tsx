@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { BusinessJsonLd } from "@/components/business-jsonld"
 import { ServicesView } from "@/components/services-view"
 
 export const metadata: Metadata = {
@@ -8,5 +9,10 @@ export const metadata: Metadata = {
 }
 
 export default function ServicesPage() {
-  return <ServicesView />
+  return (
+    <>
+      <BusinessJsonLd kind="tours" />
+      <ServicesView />
+    </>
+  )
 }
