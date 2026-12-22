@@ -2,6 +2,8 @@
 
 import Link from "next/link"
 import { Gallery } from "@/components/gallery"
+import { GoogleReviewCard } from "@/components/google-review"
+import { GoogleReviews } from "@/components/google-reviews"
 import { useI18n } from "@/components/language"
 import { photos } from "@/lib/photos"
 
@@ -159,6 +161,15 @@ export function HomeView() {
             </li>
           ))}
         </ul>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-4 pb-8 md:px-6">
+        <GoogleReviews kind="cabin" />
+      </section>
+
+      <section className="mx-auto grid max-w-6xl gap-4 px-4 pb-8 md:grid-cols-2 md:px-6 md:pb-12">
+        <GoogleReviewCard kind="cabin" />
+        <GoogleReviewCard kind="tours" />
       </section>
 
       <section className="bg-clay text-white">

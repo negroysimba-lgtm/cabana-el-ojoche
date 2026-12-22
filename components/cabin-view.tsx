@@ -2,6 +2,8 @@
 
 import Link from "next/link"
 import { Gallery } from "@/components/gallery"
+import { GoogleReviewCard } from "@/components/google-review"
+import { GoogleReviews } from "@/components/google-reviews"
 import { useI18n } from "@/components/language"
 import { photos } from "@/lib/photos"
 
@@ -97,6 +99,13 @@ export function CabinView() {
           </Link>
         </div>
       </section>
+
+      <div className="mt-16">
+        <GoogleReviews kind="cabin" />
+      </div>
+      <div className="mt-10">
+        <GoogleReviewCard kind="cabin" />
+      </div>
     </article>
   )
 }
